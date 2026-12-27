@@ -7,7 +7,7 @@ import { detectLanguage } from '../lib/langmatch.js';
 type Ui = Record<string, { name: string; path: string; auto: string; back: string; suggest: string; close: string }>;
 const KEY = 'wc-lang';
 const DISMISSED = 'wc-lang-dismissed';
-const cfg: { current: string; codes: string[] } = JSON.parse(document.getElementById('lang-config')?.textContent || '{"current":"en","codes":[]}');
+const cfg: { current: string; codes: string[]; paths?: Record<string, string> } = JSON.parse(document.getElementById('lang-config')?.textContent || '{"current":"en","codes":[]}');
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
@@ -51,12 +51,14 @@ if (kind) {
         go.textContent = there.name;
         banner.lang = shownTarget === 'en' ? 'en' : shownTarget;
       }
-      go.href = there.path;
+      // The same page in the other language when it exists (e.g. the Portuguese notepad), else that language's home page.
+      const dest = cfg.paths?.[shownTarget] ?? there.path;
+      go.href = dest;
       go.lang = shownKind === 'suggest' ? banner.lang : '';
       go.addEventListener('click', (e) => {
         e.preventDefault();
         write(KEY, shownTarget);
-        location.href = there.path + location.hash;
+        location.href = dest + location.hash;
       });
       (document.getElementById('lang-banner-close') as HTMLElement).setAttribute('aria-label', shownKind === 'auto' ? ui.en.close : here.close);
       document.getElementById('lang-banner-close')!.addEventListener('click', () => {

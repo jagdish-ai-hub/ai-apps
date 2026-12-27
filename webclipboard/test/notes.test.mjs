@@ -140,3 +140,16 @@ test('converter pages link to the notepad, and plain clipboard pages stay free o
   assert.ok(!home.includes('data-note="1"') && !home.includes('id="note-bar"'), 'home page is not in note mode');
   assert.ok(home.includes('id="opened-note"'), 'every clipboard can show a received note');
 });
+
+test('switching language on a notes page keeps you on the notes page; Portuguese "Tools" stays in Portuguese', { skip: !existsSync(new URL('../dist/online-notepad/index.html', import.meta.url)) && 'run `npm run build` first' }, () => {
+  const html = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
+  const en = html('online-notepad/index.html');
+  assert.match(en, /<option value="\/pt\/bloco-de-notas-online\/" data-code="pt"/, 'language menu: Portuguese notepad');
+  assert.match(en, /<a href="\/pt\/bloco-de-notas-online\/" hreflang="pt"/, 'footer: Portuguese notepad');
+  assert.match(en, /"paths":\{[^}]*"pt":"\/pt\/bloco-de-notas-online\/"/, 'banner: Portuguese notepad');
+  const pt = html('pt/bloco-de-notas-online/index.html');
+  assert.match(pt, /<option value="\/online-notepad\/" data-code="en"/);
+  assert.match(pt, /<option value="\/es\/bloc-de-notas-online\/" data-code="es"/);
+  assert.match(pt, /<nav class="main-nav"[^>]*>\s*<a href="\/pt\/#tools"/, 'header Tools link stays in Portuguese');
+  assert.match(html('pt/index.html'), /href="\/tools\/" hreflang="en"/, 'Portuguese tools list still links to the full English list');
+});
